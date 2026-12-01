@@ -25,6 +25,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.Product;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.Updater;
+import com.fongmi.android.tv.api.config.ElderSourceManager;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
@@ -83,6 +84,8 @@ import java.util.Optional;
 public class HomeActivity extends BaseActivity implements CustomTitleView.Listener, VodPresenter.OnClickListener, FuncPresenter.OnClickListener, HistoryPresenter.OnClickListener {
 
     private static final String STATE_ACTION_HANDLED = "action_handled";
+    private static final int ADMIN_MENU_TAPS = 5;
+    private static final long ADMIN_TAP_TIMEOUT_MS = 2500L;
     private static volatile int instanceCount;
 
     public static boolean isRunning() {
@@ -100,6 +103,8 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     private boolean actionReady;
     private Result mResult;
     private Clock mClock;
+    private int menuTapCount;
+    private long lastMenuTapTime;
 
     private Site getHome() {
         return VodConfig.get().getHome();
@@ -143,7 +148,6 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         mResult = Result.empty();
         mClock = Clock.create(mBinding.clock);
         mBinding.progressLayout.showProgress();
-        Updater.get().start(this, false);
         setRecyclerView();
         setViewModel();
         setAdapter();
@@ -229,7 +233,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     }
 
     private void initConfig() {
-        VodConfig.get().init().load(getCallback());
+        ElderSourceManager.loadWithFailover(getCallback());
         LiveConfig.get().init().load();
         WallConfig.get().init();
     }
@@ -285,8 +289,8 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
 
     private void setFocus() {
         mBinding.title.setSelected(true);
-        App.post(() -> mBinding.title.setFocusable(true), 500);
-        if (!mBinding.title.hasFocus()) mBinding.recycler.requestFocus();
+        mBinding.title.setFocusable(false);
+        mBinding.recycler.requestFocus();
     }
 
     private void getVideo() {
@@ -324,12 +328,10 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
 
     private void setFunc() {
         List<Func> items = new ArrayList<>();
-        items.add(Func.create(R.string.home_vod));
-        if (LiveConfig.hasUrl()) items.add(Func.create(R.string.home_live));
+        items.add(Func.create(R.string.home_live));
         items.add(Func.create(R.string.home_search));
         items.add(Func.create(R.string.home_keep));
-        items.add(Func.create(R.string.home_push));
-        items.add(Func.create(R.string.home_setting));
+        items.add(Func.create(R.string.home_vod));
         mFuncAdapter.setItems(items, new BaseDiffCallback<Func>());
     }
 
@@ -505,8 +507,16 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (KeyUtil.isMenuKey(event)) showDialog();
-        if (KeyUtil.isActionDown(event) & KeyUtil.isDownKey(event) && getCurrentFocus() == mBinding.title) return mBinding.recycler.getChildAt(0).requestFocus();
+        if (KeyUtil.isMenuKey(event)) {
+            long now = System.currentTimeMillis();
+            if (now - lastMenuTapTime > ADMIN_TAP_TIMEOUT_MS) menuTapCount = 0;
+            lastMenuTapTime = now;
+            if (++menuTapCount >= ADMIN_MENU_TAPS) {
+                menuTapCount = 0;
+                SettingActivity.start(this);
+            }
+            return true;
+        }
         return super.dispatchKeyEvent(event);
     }
 

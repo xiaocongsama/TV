@@ -1,0 +1,28 @@
+{
+  "urls": [
+    {
+      "name": "饭太硬主力",
+      "url": "http://www.饭太硬.com/tv"
+    },
+    {
+      "name": "肥猫主力",
+      "url": "http://肥猫.com/"
+    },
+    {
+      "name": "OK主力",
+      "url": "http://ok321.top/tv"
+    },
+    {
+      "name": "饭太硬备用",
+      "url": "http://www.饭太硬.net/tv"
+    },
+    {
+      "name": "摸鱼儿备用",
+      "url": "http://我不是.摸鱼儿.top"
+    },
+    {
+      "name": "肥猫备用",
+      "url": "http://肥猫.net/"
+    }
+  ]
+}

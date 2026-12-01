@@ -36,7 +36,10 @@ import com.google.android.flexbox.FlexboxLayoutManager;
 import com.google.common.net.HttpHeaders;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import okhttp3.Call;
 import okhttp3.Response;
@@ -95,8 +98,12 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
         mBinding.mic.setListener(this, new CustomTextListener() {
             @Override
             public void onResults(String result) {
-                if (!result.isEmpty()) setKeyword(result);
-                mBinding.keyword.requestFocus();
+                if (!result.isEmpty()) {
+                    setKeyword(result);
+                    onSearch();
+                } else {
+                    mBinding.keyword.requestFocus();
+                }
             }
         });
     }
@@ -126,10 +133,16 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
         else getSuggest(text);
     }
 
+    private static final List<String> ELDER_HOT_WORDS = Arrays.asList(
+            "抗战剧", "戏曲", "评书", "相声小品",
+            "经典老电影", "亮剑", "西游记", "乡村爱情",
+            "历史剧", "家庭剧", "央视春晚", "广场舞",
+            "纪录片", "军事"
+    );
+
     private void getHot() {
         mBinding.word.setText(R.string.search_hot);
-        mWordAdapter.setItems(Word.objectFrom(Setting.getHot()).getData());
-        OkHttp.newCall("https://api.web.360kan.com/v1/rank?cat=1", Map.of(HttpHeaders.REFERER, "https://www.360kan.com/rank/general")).enqueue(getCallback(true));
+        mWordAdapter.setItems(ELDER_HOT_WORDS.stream().map(Word.Data::of).collect(Collectors.toList()));
     }
 
     private void getSuggest(String text) {

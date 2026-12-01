@@ -39,6 +39,12 @@ public class Word {
         @SerializedName(value = "title", alternate = "name")
         private String title;
 
+        public static Data of(String title) {
+            Data item = new Data();
+            item.title = title;
+            return item;
+        }
+
         public String getTitle() {
             return TextUtils.isEmpty(title) ? "" : title;
         }

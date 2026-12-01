@@ -63,7 +63,8 @@
         android:ellipsize="marquee"
         android:singleLine="true"
         android:textColor="@color/white"
-        android:textSize="14sp"
+        android:textSize="18sp"
+        android:textStyle="bold"
         tools:text="1080p" />
 
     <com.google.android.material.textview.MaterialTextView
@@ -76,10 +77,11 @@
         android:background="@drawable/shape_vod_name"
         android:ellipsize="marquee"
         android:gravity="center"
-        android:padding="6dp"
+        android:padding="10dp"
         android:singleLine="true"
         android:textColor="@color/white"
-        android:textSize="16sp"
+        android:textSize="22sp"
+        android:textStyle="bold"
         tools:text="蜘蛛人" />
 
 </RelativeLayout>

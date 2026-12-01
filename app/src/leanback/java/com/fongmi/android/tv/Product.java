@@ -11,11 +11,11 @@ public class Product {
     }
 
     public static int getColumn() {
-        return Math.abs(PlayerSetting.getSize() - 7);
+        return 3;
     }
 
     public static int getColumn(Style style) {
-        return style.isLand() ? getColumn() - 1 : getColumn();
+        return style.isLand() ? 2 : 3;
     }
 
     public static int[] getSpec(Style style) {
